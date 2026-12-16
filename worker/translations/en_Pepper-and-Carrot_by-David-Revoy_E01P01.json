@@ -1,0 +1,27 @@
+{
+  "0": {
+    "source": "and the last touch.",
+    "ar": "…واللمسة الأخيرة.",
+    "sfx": false
+  },
+  "1": {
+    "source": "SHhl",
+    "ar": "",
+    "sfx": true
+  },
+  "2": {
+    "source": "...mmm probably not strong enough.",
+    "ar": "…هممم، ربما ليست قوية بما يكفي.",
+    "sfx": false
+  },
+  "3": {
+    "source": "PLOR",
+    "ar": "",
+    "sfx": true
+  },
+  "4": {
+    "source": "PLOP",
+    "ar": "",
+    "sfx": true
+  }
+}

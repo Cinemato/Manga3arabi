@@ -1,0 +1,74 @@
+# Render Blueprint (the only fixed cost is the $7 web service):
+# - manga3arabi: web service (API + React app + background jobs), plan "0.5c-512mb" ($7 a month,
+#   0.5 CPU, 512 MB): always on, so readers never wait for it to wake and background jobs keep running.
+# - manga3arabi-db: PostgreSQL, free plan (Render deletes free databases after 30 days: move to a
+#   paid plan, or another host, before relying on the data).
+# The image worker (detection, OCR, text removal, lettering) is not on Render: it runs on Google
+# Cloud Run, which scales to zero when idle. Deploy it with worker/deploy-cloudrun.ps1, which
+# prints the Worker__BaseUrl and Worker__ApiKey values to enter here.
+# Values marked "sync: false" are entered once, when the Blueprint is first created.
+
+databases:
+  - name: manga3arabi-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "17"
+    databaseName: manga3arabi
+    user: manga3arabi
+
+services:
+  - type: web
+    name: manga3arabi
+    runtime: docker
+    # Starter size: 0.5 CPU, 512 MB, $7 a month (same as WastaBot).
+    plan: 0.5c-512mb
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    # DNS at Namecheap: see docs/deployment.md ("Custom domain"). Render adds
+    # www.manga3arabi.com itself and redirects it here.
+    domains:
+      - manga3arabi.com
+    envVars:
+      - key: ConnectionStrings__Default
+        fromDatabase:
+          name: manga3arabi-db
+          property: connectionString
+      - key: Auth__SigningKey
+        generateValue: true
+      - key: Cors__AllowedOrigins__0
+        value: https://manga3arabi.com
+      - key: Cors__AllowedOrigins__1
+        value: https://www.manga3arabi.com
+      - key: Database__MigrateOnStartup
+        value: "true"
+      - key: Worker__RunInApi
+        value: "true"
+      # Pages sent to the worker at once: match the Cloud Run worker's max instances.
+      - key: Worker__Concurrency
+        value: "2"
+      - key: Worker__BaseUrl
+        sync: false
+      - key: Worker__ApiKey
+        sync: false
+      - key: Translation__Gemini__ApiKey
+        sync: false
+      - key: Credits__DailyFreePages
+        value: "30"
+      - key: ReverseProxy__TrustAllProxies
+        value: "true"
+      - key: AdminSeed__Email
+        sync: false
+      - key: AdminSeed__Password
+        sync: false
+      - key: FileStorage__Provider
+        value: S3
+      - key: FileStorage__S3Region
+        value: eu-north-1
+      - key: FileStorage__S3Bucket
+        sync: false
+      - key: FileStorage__S3AccessKey
+        sync: false
+      - key: FileStorage__S3SecretKey
+        sync: false
+

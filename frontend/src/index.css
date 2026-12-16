@@ -1,0 +1,381 @@
+/* Self-hosted fonts via @fontsource */
+@import '@fontsource/lalezar/400.css';
+@import '@fontsource/cairo/400.css';
+@import '@fontsource/cairo/700.css';
+@import '@fontsource/cairo/900.css';
+@import '@fontsource/bangers/400.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base ──────────────────────────────────────────────────── */
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Pages scroll inside their own area under the header (see Shell.jsx) */
+.page-scroll {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  color: #111111;
+  background: #ffffff;
+}
+
+/* Display face: Lalezar for Arabic, Bangers in English mode */
+.font-display {
+  font-family: 'Lalezar', 'Cairo', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+html[lang='en'] .font-display {
+  font-family: 'Bangers', 'Lalezar', 'Cairo', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+/* Titles people type may mix Arabic into an English heading: no tracking, Arabic stays Lalezar */
+html[lang='en'] .font-display.user-text {
+  letter-spacing: 0;
+}
+
+/* Arabic phrases inside the English page keep the Arabic face and never get tracking */
+html[lang='en'] .font-display:lang(ar) {
+  font-family: 'Lalezar', 'Cairo', sans-serif;
+  letter-spacing: 0;
+}
+
+/* ── Browser surfaces ─────────────────────────────────────── */
+
+::selection {
+  background-color: #e62020;
+  color: #ffffff;
+}
+
+:root {
+  caret-color: #e62020;
+}
+
+:focus-visible {
+  outline: 3px solid #e62020;
+  outline-offset: 3px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f7f7f7;
+}
+::-webkit-scrollbar-thumb {
+  background: #111111;
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e62020;
+}
+
+/* ── Panel borders ─────────────────────────────────────────── */
+
+.panel-border {
+  border: 4px solid #111111;
+}
+
+/* ── Manga offset shadow ───────────────────────────────────── */
+
+.shadow-manga {
+  box-shadow: 4px 4px 0 #111111;
+  transition: box-shadow 0.1s ease, transform 0.1s ease;
+}
+
+.shadow-manga:hover {
+  box-shadow: 2px 2px 0 #111111;
+  transform: translate(2px, 2px);
+}
+
+.shadow-manga-red {
+  box-shadow: 4px 4px 0 #e62020;
+  transition: box-shadow 0.1s ease, transform 0.1s ease;
+}
+
+.shadow-manga-red:hover {
+  box-shadow: 2px 2px 0 #e62020;
+  transform: translate(2px, 2px);
+}
+
+/* ── Halftone texture ──────────────────────────────────────── */
+
+.halftone {
+  background-image: radial-gradient(circle, #d4d4d4 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+/* ── Hero entrance ─────────────────────────────────────────── */
+
+@keyframes panel-rise {
+  from { transform: translateY(28px); }
+  to   { transform: translateY(0); }
+}
+
+.animate-panel-rise {
+  animation: panel-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Compare slider ────────────────────────────────────────── */
+
+.compare-knob {
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease;
+}
+
+.compare-root:active .compare-knob,
+.compare-root:focus-visible .compare-knob {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+/* ── Ticker ────────────────────────────────────────────────── */
+
+/* The strip travels the way its arrows point: right in English, left in Arabic */
+@keyframes marquee-ltr {
+  from { transform: translateX(-50%); }
+  to   { transform: translateX(0); }
+}
+
+/* In RTL the track is anchored to the right edge, so the offsets mirror */
+@keyframes marquee-rtl {
+  from { transform: translateX(50%); }
+  to   { transform: translateX(0); }
+}
+
+.animate-marquee {
+  animation: marquee-ltr 45s linear infinite;
+  will-change: transform;
+}
+
+[dir='rtl'] .animate-marquee {
+  animation-name: marquee-rtl;
+}
+
+/* ── Manga loader: special moves ───────────────────────────── */
+
+.loader-panel {
+  box-shadow: 6px 6px 0 #111111;
+  animation: loader-jolt 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both;
+}
+
+@keyframes loader-jolt {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  15%  { transform: translate(-6px, 3px) rotate(-2deg); }
+  30%  { transform: translate(5px, -2px) rotate(1.5deg); }
+  50%  { transform: translate(-2px, 1px) rotate(-0.5deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.loader-panel svg * {
+  transform-box: view-box;
+}
+
+.loader-sfx {
+  -webkit-text-stroke: 6px #111111;
+  paint-order: stroke fill;
+  transform: rotate(-8deg);
+  animation: loader-stamp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both;
+}
+
+@keyframes loader-stamp {
+  0%   { transform: scale(2.4) rotate(12deg); opacity: 0; }
+  40%  { transform: scale(0.9) rotate(-8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+}
+
+/* Error pages stamp their word in at once, not on a loader's beat */
+.loader-sfx.sfx-now {
+  animation-delay: 0s;
+  animation-duration: 0.3s;
+}
+
+.loader-caption {
+  animation: loader-caption 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes loader-caption {
+  from { transform: translateY(6px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+/* Lines appear on the hit */
+.mv-lines-in {
+  animation: mv-show 0.8s step-end both;
+}
+@keyframes mv-show {
+  from { visibility: hidden; }
+  to   { visibility: visible; }
+}
+@keyframes mv-appear {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* 1. Energy wave: charge, then fire */
+.mv-charge {
+  transform-origin: 24px 50px;
+  animation: mv-charge 0.85s cubic-bezier(0.5, 0, 0.75, 0) both, mv-pulse 0.18s ease-in-out 0.85s infinite alternate;
+}
+@keyframes mv-charge {
+  0%   { transform: scale(0.15); }
+  70%  { transform: scale(0.8) rotate(20deg); }
+  85%  { transform: scale(0.65); }
+  100% { transform: scale(1.1); }
+}
+@keyframes mv-pulse {
+  from { transform: scale(1.1); }
+  to   { transform: scale(0.95); }
+}
+.mv-beam {
+  transform-origin: 24px 50px;
+  animation: mv-beam 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both;
+}
+@keyframes mv-beam {
+  from { transform: scaleX(0) scaleY(0.4); }
+  to   { transform: scaleX(1) scaleY(1); }
+}
+
+/* 2. Spinning sphere in the palm */
+.mv-sphere {
+  transform-origin: 50px 44px;
+  animation: mv-grow 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes mv-grow {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+.mv-swirl {
+  transform-origin: 50px 44px;
+  animation: mv-rotate 0.45s linear infinite;
+}
+.mv-ring {
+  transform-origin: 50px 44px;
+  animation: mv-rotate 1.4s linear infinite reverse;
+}
+.mv-spin-slow {
+  transform-origin: 50px 44px;
+  animation: mv-rotate 8s linear infinite, mv-show 0.5s step-end both;
+}
+@keyframes mv-rotate {
+  to { transform: rotate(360deg); }
+}
+
+/* 3. Rubber punch: the arm stretches, the fist flies at the reader, impact */
+.mv-arm {
+  transform-origin: 104px 104px;
+  animation: mv-stretch 0.6s cubic-bezier(0.5, 0, 0.2, 1) 0.15s both;
+}
+@keyframes mv-stretch {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+.mv-fist {
+  transform-origin: 50px 47px;
+  animation: mv-fist 0.75s cubic-bezier(0.5, 0, 0.2, 1) 0.1s both;
+}
+@keyframes mv-fist {
+  0%   { transform: translate(40px, 50px) scale(0.25) rotate(25deg); }
+  80%  { transform: translate(0, 0) scale(1.45) rotate(-4deg); }
+  100% { transform: translate(0, 0) scale(1.3) rotate(0deg); }
+}
+.mv-impact {
+  transform-origin: 40px 40px;
+  animation: mv-impact 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.8s both;
+}
+@keyframes mv-impact {
+  from { transform: scale(0) rotate(-30deg); }
+  to   { transform: scale(1) rotate(0deg); }
+}
+
+/* Quick loader: a shuriken spins; it shows only if the wait outlasts a blink */
+.quick-loader {
+  animation: mv-appear 0.15s linear 0.2s both;
+}
+.shuriken {
+  animation: shuriken-spin 0.55s linear infinite;
+}
+@keyframes shuriken-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Inline strip: three small panels ink in turn, then empty together */
+.ink-strip > span {
+  width: 0.5em;
+  height: 0.75em;
+  border: 2px solid currentColor;
+  background-color: transparent;
+  animation: ink-fill 1.2s steps(1, end) infinite;
+}
+.ink-strip > span:nth-child(2) { animation-delay: 0.2s; }
+.ink-strip > span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes ink-fill {
+  0%   { background-color: transparent; }
+  25%  { background-color: currentColor; }
+  75%  { background-color: transparent; }
+}
+
+/* ── Status stamps ─────────────────────────────────────────── */
+
+.stamp-in {
+  animation: stamp-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes stamp-in {
+  0%   { transform: scale(1.8) rotate(-12deg); opacity: 0; }
+  60%  { transform: scale(0.95) rotate(-4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+}
+
+/* ── Reader ────────────────────────────────────────────────── */
+
+.reader-scroll {
+  scrollbar-color: #e62020 #111111;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-panel,
+  .loader-panel svg *,
+  .shuriken,
+  .loader-sfx,
+  .loader-caption,
+  .stamp-in {
+    animation: none !important;
+  }
+
+  .stamp-in {
+    transform: rotate(-4deg);
+  }
+
+
+  .ink-strip > span {
+    animation: none;
+    background-color: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-panel-rise,
+  .animate-marquee {
+    animation: none;
+    transform: none;
+  }
+
+  .shadow-manga,
+  .shadow-manga-red,
+  .compare-knob {
+    transition: none;
+  }
+}

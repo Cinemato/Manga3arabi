@@ -1,0 +1,11 @@
+numpy<2.3
+pillow>=11
+opencv-python-headless>=4.10
+paddlepaddle==3.2.0
+paddleocr==3.2.0
+manga-ocr==0.1.14
+requests>=2.32
+psutil>=6
+fastapi>=0.115
+uvicorn>=0.32
+boto3>=1.35

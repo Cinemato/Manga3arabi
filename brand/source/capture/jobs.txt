@@ -1,0 +1,6 @@
+logo-short 1024 1024
+logo-short-dark 1024 1024
+favicon 1024 1024
+app-icon 1024 1024
+logo-long-light 1600 237
+logo-long-dark 1600 237

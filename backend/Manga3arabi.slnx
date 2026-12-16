@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Manga3arabi.Api/Manga3arabi.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Manga3arabi.Tests/Manga3arabi.Tests.csproj" />
+  </Folder>
+</Solution>

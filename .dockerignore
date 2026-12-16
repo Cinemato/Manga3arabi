@@ -1,0 +1,13 @@
+# Keep the build context small and free of local state and secrets.
+.git
+.claude
+.impeccable
+**/node_modules
+**/bin
+**/obj
+**/.env
+**/storage
+frontend/dist
+worker
+brand
+docs

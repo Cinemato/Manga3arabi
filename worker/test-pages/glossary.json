@@ -1,0 +1,36 @@
+{
+  "_comment": "Per-series character list sent with every translation request. In production this comes from the project's glossary in the backend.",
+  "Pepper-and-Carrot": {
+    "characters": [
+      {
+        "arabic": "بيبر",
+        "source_names": ["Pepper", "ペッパー", "페퍼", "小辣椒"],
+        "gender": "female",
+        "about": "A young witch. The main character; she does all the talking."
+      },
+      {
+        "arabic": "كاروت",
+        "source_names": ["Carrot", "キャロット", "캐럿", "胡萝卜"],
+        "gender": "male",
+        "about": "Pepper's cat. He never speaks. When Pepper talks to someone, she is talking to him."
+      }
+    ]
+  },
+  "scene": {
+    "characters": [
+      {
+        "arabic": "مجدي",
+        "source_names": ["Majdy", "MAJDY", "マジディ", "마지디", "马吉迪"],
+        "gender": "male",
+        "about": "A shy, innocent-looking schoolboy. Surprised to see Suad again."
+      },
+      {
+        "arabic": "سعاد",
+        "source_names": ["Suad", "SUAD", "スアード", "수아드", "苏阿德"],
+        "gender": "female",
+        "about": "A confident, smug schoolgirl. She has been waiting for Majdy."
+      }
+    ],
+    "notes": "Majdy and Suad talk to each other: lines naming Suad are Majdy speaking to her, lines naming Majdy are Suad speaking to him. One caption is narration."
+  }
+}
