@@ -10,8 +10,9 @@ frontend/.vite/
 backend/**/bin/
 backend/**/obj/
 backend/**/*.user
-# Local file storage (development)
-backend/**/storage/
+# Local file storage (development). Only the uploads: Storage/ itself holds source code, and
+# git on Windows matches ignore rules regardless of case.
+backend/**/[Ss]torage/projects/
 *.suo
 
 # Python worker
