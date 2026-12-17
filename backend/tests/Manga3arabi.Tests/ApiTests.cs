@@ -4,7 +4,10 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Manga3arabi.Api;
+using Manga3arabi.Api.Data;
 using Manga3arabi.Api.Pipeline;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Manga3arabi.Tests;
 
@@ -337,6 +340,34 @@ public class ApiTests : IClassFixture<ApiFactory>
         Assert.False(Directory.Exists(Path.Combine(_factory.StoragePath, "projects", project.Id.ToString("N"))));
         Assert.Equal(HttpStatusCode.NotFound, (await _factory.CreateClient().GetAsync(pages[0].OriginalUrl)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/projects/{project.Id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Projects_past_their_retention_date_are_deleted_unless_still_translating()
+    {
+        HttpClient client = await _factory.SignedInClientAsync();
+        ProjectDto old = await CreateProjectAsync(client, "Old");
+        await UploadPagesAsync(client, old.Id, 1);
+        ProjectDto busy = await CreateProjectAsync(client, "Old but translating");
+        await UploadPagesAsync(client, busy.Id, 1);
+        (await client.PostAsJsonAsync($"/api/projects/{busy.Id}/translate", new TranslateRequest(null))).EnsureSuccessStatusCode();
+        ProjectDto fresh = await CreateProjectAsync(client, "Fresh");
+        Assert.Equal(fresh.UpdatedAt.AddDays(30), fresh.ExpiresAt);
+
+        using (IServiceScope scope = _factory.Services.CreateScope())
+        {
+            AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            DateTime longAgo = DateTime.UtcNow.AddDays(-31);
+            await db.Projects.Where(p => p.Id == old.Id || p.Id == busy.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(p => p.UpdatedAt, longAgo));
+            await scope.ServiceProvider.GetRequiredService<ProjectCleanupJob>().RunAsync(CancellationToken.None);
+        }
+
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/projects/{old.Id}")).StatusCode);
+        Assert.False(Directory.Exists(Path.Combine(_factory.StoragePath, "projects", old.Id.ToString("N"))));
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/projects/{busy.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/projects/{fresh.Id}")).StatusCode);
+        await _factory.RunQueuedJobsAsync();
     }
 
     [Fact]

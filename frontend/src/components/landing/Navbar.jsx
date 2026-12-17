@@ -48,10 +48,10 @@ export default function Navbar() {
             </a>
           )}
           <a
-            href={signedIn ? '/projects' : '/register'}
+            href={signedIn ? '/translate' : '/register'}
             className="font-display text-xl bg-manga-red text-white px-4 py-1.5 panel-border shadow-manga"
           >
-            {signedIn ? t.app.nav.projects : t.nav.start}
+            {signedIn ? t.app.nav.newTranslation : t.nav.start}
           </a>
         </div>
 

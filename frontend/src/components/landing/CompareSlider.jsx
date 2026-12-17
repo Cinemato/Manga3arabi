@@ -11,6 +11,10 @@ export default function CompareSlider({ before, after, beforeLabel, afterLabel, 
   const rootRef = useRef(null);
   const [position, setPosition] = useState(50);
   const [dragging, setDragging] = useState(false);
+  // A touch only starts dragging once it moves sideways: a finger that lands on the panel
+  // while scrolling the page must not move the divider.
+  const touchStart = useRef(null);
+  const SLOP = 8;
 
   function moveTo(clientX) {
     const box = rootRef.current.getBoundingClientRect();
@@ -18,19 +22,39 @@ export default function CompareSlider({ before, after, beforeLabel, afterLabel, 
     setPosition(Math.min(100, Math.max(0, percent)));
   }
 
-  function handlePointerDown(event) {
+  function startDrag(event) {
     rootRef.current.setPointerCapture(event.pointerId);
     setDragging(true);
     moveTo(event.clientX);
   }
 
+  function handlePointerDown(event) {
+    if (event.pointerType === 'touch') {
+      touchStart.current = { x: event.clientX, y: event.clientY };
+      return;
+    }
+    startDrag(event);
+  }
+
   function handlePointerMove(event) {
     if (dragging) {
       moveTo(event.clientX);
+      return;
+    }
+    const start = touchStart.current;
+    if (start) {
+      const dx = Math.abs(event.clientX - start.x);
+      const dy = Math.abs(event.clientY - start.y);
+      if (dy > SLOP && dy >= dx) touchStart.current = null; // a scroll: leave the slider alone
+      else if (dx > SLOP) {
+        touchStart.current = null;
+        startDrag(event);
+      }
     }
   }
 
   function handlePointerUp() {
+    touchStart.current = null;
     setDragging(false);
   }
 

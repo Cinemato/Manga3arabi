@@ -50,7 +50,7 @@ const LETTERING = {
   en: {
     vertical: false,
     family: "'Bangers', sans-serif",
-    shout: ["YOU'RE", 'KIDDING!'],
+    shout: ["I CAN'T", 'BELIEVE IT!'],
     speech: ['NO WAY...', "IT'S YOU,", 'SUAD?!'],
     reply: ["I'VE BEEN", 'WAITING,', 'MAJDY.'],
     narration: ['THAT DAY,', 'EVERYTHING', 'CHANGED.'],

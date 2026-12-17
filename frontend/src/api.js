@@ -3,6 +3,9 @@
 
 const TOKEN_KEY = 'auth';
 
+// Mirrors the backend's Retention:ProjectDays (chapters are deleted this long after their last change).
+export const RETENTION_DAYS = 30;
+
 export class ApiError extends Error {
   constructor(status, code, extra = {}) {
     super(code);

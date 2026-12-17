@@ -25,10 +25,12 @@ public class ProjectsController : ApiControllerBase
     private readonly TranslationQueue _translation;
     private readonly UploadSettings _uploadSettings;
     private readonly TimeProvider _time;
+    private readonly RetentionSettings _retention;
 
     public ProjectsController(AppDbContext db, IFileStorage storage, UploadService uploads, TranslationQueue translation,
-        IOptions<UploadSettings> uploadSettings, TimeProvider time)
+        IOptions<UploadSettings> uploadSettings, IOptions<RetentionSettings> retention, TimeProvider time)
     {
+        _retention = retention.Value;
         _db = db;
         _storage = storage;
         _uploads = uploads;
@@ -56,7 +58,7 @@ public class ProjectsController : ApiControllerBase
             r.Project.Id, r.Project.Title, r.Project.SourceLanguage, r.Project.ArabicStyle,
             Counts(r.Statuses),
             r.Cover == null ? null : _storage.GetReadUrl(r.Cover),
-            r.Project.CreatedAt, r.Project.UpdatedAt)).ToList();
+            r.Project.CreatedAt, r.Project.UpdatedAt, r.Project.UpdatedAt.AddDays(_retention.ProjectDays))).ToList();
     }
 
     [HttpPost]
@@ -371,7 +373,8 @@ public class ProjectsController : ApiControllerBase
             Counts(ordered.Select(p => p.Status)),
             ordered.Select(ToDto).ToList(),
             project.CreatedAt,
-            project.UpdatedAt);
+            project.UpdatedAt,
+            project.UpdatedAt.AddDays(_retention.ProjectDays));
     }
 }
 

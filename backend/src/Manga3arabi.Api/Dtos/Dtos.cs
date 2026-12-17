@@ -76,7 +76,8 @@ public record ProjectSummaryDto(
     PageCountsDto Pages,
     string? CoverUrl,
     DateTime CreatedAt,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    DateTime ExpiresAt);
 
 public record PageDto(
     Guid Id,
@@ -101,7 +102,8 @@ public record ProjectDto(
     PageCountsDto Counts,
     List<PageDto> Pages,
     DateTime CreatedAt,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    DateTime ExpiresAt);
 
 // Light polling response: no signed links unless a page just finished.
 public record PageStatusDto(Guid Id, int Number, string Status, string? Stage, string? ErrorCode, string? TranslatedUrl);

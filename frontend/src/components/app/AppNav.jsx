@@ -1,9 +1,10 @@
 import { Link, NavLink, Outlet } from 'react-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBolt, faGlobe, faUser } from '@fortawesome/free-solid-svg-icons';
+import { faBolt, faClockRotateLeft, faGlobe, faPlus, faUser } from '@fortawesome/free-solid-svg-icons';
 import { useLanguage } from '../../i18n.jsx';
 import { useAuth } from '../../auth.jsx';
 import Shell, { BrandLink, HeaderBar } from '../Shell.jsx';
+import { useCountdown } from './ui.jsx';
 
 export function CreditChip() {
   const { t } = useLanguage();
@@ -28,6 +29,37 @@ export function CreditChip() {
   );
 }
 
+export function CreditLine() {
+  const { t } = useLanguage();
+  const { credits } = useAuth();
+  const resets = useCountdown(credits?.resetsAt);
+  if (!credits) return null;
+  const out = credits.remaining === 0;
+  return (
+    <p className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold ${out ? 'text-manga-red' : 'text-gray-700'}`}>
+      <span className={`w-7 h-7 flex items-center justify-center border-[3px] border-manga-ink text-manga-ink ${out ? 'bg-white' : 'bg-manga-yellow'}`}>
+        <FontAwesomeIcon icon={faBolt} className="text-xs" />
+      </span>
+      <span className="tabular-nums">{out ? t.app.project.creditsOut : t.app.project.creditsLeft(credits.remaining, credits.allowance)}</span>
+      <span className="font-normal text-gray-500">{t.app.project.creditsReset(resets)}</span>
+    </p>
+  );
+}
+
+// The two main places, as a tab switch at the top of each page below desktop width (the
+// header has no room for them there).
+export function AppTabs() {
+  const { t } = useLanguage();
+  const tab = ({ isActive }) => `flex-1 flex items-center justify-center gap-2 px-2 py-3 whitespace-nowrap font-display text-[clamp(1.05rem,5.2vw,1.25rem)] leading-none transition-colors
+    ${isActive ? 'bg-manga-red text-white' : 'bg-white text-manga-ink hover:bg-manga-panel'}`;
+  return (
+    <nav aria-label={t.app.nav.main} className="lg:hidden flex border-[4px] border-manga-ink shadow-[4px_4px_0_#111111] mb-8 divide-x-[4px] divide-manga-ink rtl:divide-x-reverse">
+      <NavLink to="/translate" className={tab}><FontAwesomeIcon icon={faPlus} className="text-[0.75em]" />{t.app.nav.newTranslation}</NavLink>
+      <NavLink to="/projects" end className={tab}><FontAwesomeIcon icon={faClockRotateLeft} className="text-[0.75em]" />{t.app.nav.projects}</NavLink>
+    </nav>
+  );
+}
+
 export function AppNav() {
   const { t, toggleLanguage } = useLanguage();
   const { user } = useAuth();
@@ -36,9 +68,12 @@ export function AppNav() {
 
   return (
     <HeaderBar>
-        <BrandLink to="/projects" />
+        <BrandLink to="/translate" />
 
-        <NavLink to="/projects" className={link}>{t.app.nav.projects}</NavLink>
+        <nav className="hidden lg:flex items-center gap-6" aria-label={t.app.nav.main}>
+          <NavLink to="/translate" className={link}>{t.app.nav.newTranslation}</NavLink>
+          <NavLink to="/projects" className={link}>{t.app.nav.projects}</NavLink>
+        </nav>
 
         <div className="ms-auto flex items-center gap-3 sm:gap-4">
           <CreditChip />

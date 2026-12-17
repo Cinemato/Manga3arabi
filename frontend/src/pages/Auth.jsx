@@ -57,7 +57,7 @@ export default function Auth({ mode }) {
     try {
       if (registering) await auth.register(email.trim(), password, name.trim());
       else await auth.login(email.trim(), password);
-      navigate(location.state?.from ?? '/projects', { replace: true });
+      navigate(location.state?.from ?? '/translate', { replace: true });
     } catch (err) {
       setError(err);
       setBusy(false);

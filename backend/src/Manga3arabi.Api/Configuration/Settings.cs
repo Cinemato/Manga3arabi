@@ -67,6 +67,16 @@ public class RateLimitSettings
     public int UploadsPerMinute { get; set; } = 30;
 }
 
+public class RetentionSettings
+{
+    public const string SectionName = "Retention";
+
+    // Projects are deleted, with their files, this many days after their last change
+    // (upload, edit, reorder or translation request). Readers are told the date.
+    [Range(1, 3650)]
+    public int ProjectDays { get; set; } = 30;
+}
+
 public class FileStorageSettings
 {
     public const string SectionName = "FileStorage";

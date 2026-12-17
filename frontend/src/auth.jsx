@@ -80,6 +80,6 @@ export function RequireAuth({ children }) {
 
 export function GuestOnly({ children }) {
   const { signedIn } = useAuth();
-  if (signedIn) return <Navigate to="/projects" replace />;
+  if (signedIn) return <Navigate to="/translate" replace />;
   return children;
 }

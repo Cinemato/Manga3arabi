@@ -58,6 +58,15 @@ public class TranslationQueue
                 page.ErrorCode = null;
                 page.QueuedAt = now;
             }
+            if (queued.Count > 0)
+            {
+                // A translation request counts as activity: it pushes back the deletion date.
+                Project? project = await _db.Projects.FindAsync([projectId], cancellationToken);
+                if (project != null)
+                {
+                    project.UpdatedAt = now;
+                }
+            }
             await _db.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }

@@ -7,6 +7,7 @@ import AppLayout from './components/app/AppNav.jsx';
 import { FullScreenLoader } from './components/app/MangaLoader.jsx';
 
 const Auth = lazy(() => import('./pages/Auth.jsx'));
+const NewTranslation = lazy(() => import('./pages/NewTranslation.jsx'));
 const Projects = lazy(() => import('./pages/Projects.jsx'));
 const Project = lazy(() => import('./pages/Project.jsx'));
 const Reader = lazy(() => import('./pages/Reader.jsx'));
@@ -24,6 +25,7 @@ export default function App() {
               <Route path="/login" element={<GuestOnly><Auth mode="login" /></GuestOnly>} />
               <Route path="/register" element={<GuestOnly><Auth mode="register" /></GuestOnly>} />
               <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
+                <Route path="/translate" element={<NewTranslation />} />
                 <Route path="/projects" element={<Projects />} />
                 <Route path="/projects/:id" element={<Project />} />
                 <Route path="/account" element={<Account />} />

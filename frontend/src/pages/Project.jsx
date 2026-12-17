@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBolt, faBookOpen, faDownload, faLanguage, faRotateRight, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faHourglassHalf, faBookOpen, faDownload, faLanguage, faRotateRight, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { useLanguage } from '../i18n.jsx';
 import { useAuth } from '../auth.jsx';
 import { api, safeFileName } from '../api.js';
@@ -9,8 +9,10 @@ import { FullScreenLoader } from '../components/app/MangaLoader.jsx';
 import UploadZone from '../components/app/UploadZone.jsx';
 import PageCard from '../components/app/PageCard.jsx';
 import TranslationProgress from '../components/app/TranslationProgress.jsx';
+import { CreditLine } from '../components/app/AppNav.jsx';
+import { daysLeft, formatDate } from './Projects.jsx';
 import SettingsPanel from '../components/app/SettingsPanel.jsx';
-import { Button, ConfirmAction, Notice, errorText, useBackIcon, useCountdown } from '../components/app/ui.jsx';
+import { Button, ConfirmAction, Notice, errorText, useBackIcon } from '../components/app/ui.jsx';
 
 const POLL_MS = 2500;
 
@@ -20,26 +22,9 @@ function countPages(pages) {
   return counts;
 }
 
-function CreditLine() {
-  const { t } = useLanguage();
-  const { credits } = useAuth();
-  const resets = useCountdown(credits?.resetsAt);
-  if (!credits) return null;
-  const out = credits.remaining === 0;
-  return (
-    <p className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold ${out ? 'text-manga-red' : 'text-gray-700'}`}>
-      <span className={`w-7 h-7 flex items-center justify-center border-[3px] border-manga-ink text-manga-ink ${out ? 'bg-white' : 'bg-manga-yellow'}`}>
-        <FontAwesomeIcon icon={faBolt} className="text-xs" />
-      </span>
-      <span className="tabular-nums">{out ? t.app.project.creditsOut : t.app.project.creditsLeft(credits.remaining, credits.allowance)}</span>
-      <span className="font-normal text-gray-500">{t.app.project.creditsReset(resets)}</span>
-    </p>
-  );
-}
-
 export default function Project() {
   const { id } = useParams();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const s = t.app.project;
   const navigate = useNavigate();
   const back = useBackIcon();
@@ -214,6 +199,10 @@ export default function Project() {
               <span>{t.app.projects.pages(counts.total)}</span>
               {counts.done > 0 && <span className="text-manga-red">{t.app.projects.done(counts.done, counts.total)}</span>}
               {counts.failed > 0 && <span className="text-manga-red">{t.app.projects.failed(counts.failed)}</span>}
+            </p>
+            <p className={`mt-1.5 flex items-start gap-1.5 text-sm ${daysLeft(project.expiresAt) <= 7 ? 'font-bold text-manga-red' : 'text-gray-500'}`}>
+              <FontAwesomeIcon icon={faHourglassHalf} className="mt-1 text-xs" />
+              {s.expires(formatDate(lang, project.expiresAt, false))}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">

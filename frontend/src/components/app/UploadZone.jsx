@@ -8,7 +8,9 @@ import { Notice, errorText } from './ui.jsx';
 
 const ACCEPT = '.png,.jpg,.jpeg,.webp,.zip,.cbz,image/png,image/jpeg,image/webp,application/zip';
 
-export default function UploadZone({ projectId, onAdded, compact = false }) {
+// upload(files, onProgress) defaults to adding the files to projectId; the start page passes its
+// own, which creates the chapter first. The whole zone opens the file picker.
+export default function UploadZone({ projectId, onAdded, upload, compact = false, large = false }) {
   const { t } = useLanguage();
   const s = t.app.project.upload;
   const input = useRef(null);
@@ -24,9 +26,9 @@ export default function UploadZone({ projectId, onAdded, compact = false }) {
     setError(null);
     setProgress(0);
     try {
-      const outcome = await api.uploadPages(projectId, files, setProgress);
+      const outcome = upload ? await upload(files, setProgress) : await api.uploadPages(projectId, files, setProgress);
       setResult(outcome);
-      onAdded(outcome.added);
+      onAdded(outcome.added, outcome);
     } catch (err) {
       setError(err);
       if (err.extra?.skipped) setResult({ added: [], skipped: err.extra.skipped });
@@ -44,9 +46,11 @@ export default function UploadZone({ projectId, onAdded, compact = false }) {
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); send(e.dataTransfer.files); }}
+        onClick={(e) => { if (!uploading && e.target !== input.current) input.current?.click(); }}
         className={`relative border-[4px] border-dashed transition-colors
+          ${uploading ? '' : 'cursor-pointer hover:bg-manga-panel'}
           ${over ? 'border-manga-red bg-manga-panel' : 'border-manga-ink bg-white'}
-          ${compact ? 'px-5 py-4' : 'px-6 py-10'}`}
+          ${compact ? 'px-5 py-4' : large ? 'px-6 py-14 md:py-20' : 'px-6 py-10'}`}
       >
         {uploading ? (
           <div className={`flex flex-col items-center gap-3 ${compact ? '' : 'py-2'}`} role="status">
@@ -59,17 +63,17 @@ export default function UploadZone({ projectId, onAdded, compact = false }) {
           </div>
         ) : (
           <div className={`flex items-center gap-4 ${compact ? 'flex-row flex-wrap' : 'flex-col text-center'}`}>
-            <span className={`bg-manga-red text-white border-[4px] border-manga-ink flex items-center justify-center shrink-0
-              ${compact ? 'w-12 h-12 text-xl' : 'w-16 h-16 text-2xl shadow-[4px_4px_0_#111111]'}`}>
+            <span aria-hidden="true" className={`bg-manga-red text-white border-[4px] border-manga-ink flex items-center justify-center shrink-0
+              ${compact ? 'w-12 h-12 text-xl' : large ? 'w-20 h-20 text-3xl shadow-[5px_5px_0_#111111]' : 'w-16 h-16 text-2xl shadow-[4px_4px_0_#111111]'}`}>
               <FontAwesomeIcon icon={faCloudArrowUp} />
             </span>
             <div className={compact ? 'min-w-0 flex-1' : ''}>
-              <p className="font-display text-2xl text-manga-ink leading-tight">
+              <p className={`font-display text-manga-ink leading-tight ${large ? 'text-3xl md:text-4xl' : 'text-2xl'}`}>
                 {s.drop}{' '}
                 <span className="text-gray-500">{s.or}</span>{' '}
                 <button
                   type="button"
-                  onClick={() => input.current?.click()}
+                  onClick={(e) => { e.stopPropagation(); input.current?.click(); }}
                   className="text-manga-red underline underline-offset-4 decoration-[3px] hover:text-manga-ink transition-colors"
                 >
                   {s.pick}

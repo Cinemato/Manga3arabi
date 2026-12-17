@@ -1,65 +1,41 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faImage, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faImage, faTriangleExclamation, faHourglassHalf } from '@fortawesome/free-solid-svg-icons';
 import { useLanguage } from '../i18n.jsx';
-import { api } from '../api.js';
+import { api, RETENTION_DAYS } from '../api.js';
 import { FullScreenLoader, InkStrip } from '../components/app/MangaLoader.jsx';
-import { Button, ChoiceChips, Field, Notice, PageHeading, errorText, inputClass } from '../components/app/ui.jsx';
+import { Notice, PageHeading, errorText } from '../components/app/ui.jsx';
+import { AppTabs } from '../components/app/AppNav.jsx';
 
-export function formatDate(lang, value) {
-  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : 'en', { day: 'numeric', month: 'short', year: 'numeric' })
-    .format(new Date(value));
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Whole days left before the chapter is deleted automatically.
+export function daysLeft(expiresAt) {
+  return Math.floor((new Date(expiresAt).getTime() - Date.now()) / DAY_MS);
 }
 
-function NewProjectForm({ onCancel, onCreated }) {
-  const { t } = useLanguage();
+// "Deleted on 12 Jan", or a countdown in the last week, in red.
+export function ExpiryNote({ expiresAt, className = '' }) {
+  const { lang, t } = useLanguage();
   const s = t.app.projects;
-  const p = t.app.project;
-  const [title, setTitle] = useState('');
-  const [sourceLanguage, setSource] = useState('auto');
-  const [arabicStyle, setStyle] = useState('msa');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-
-  async function submit(event) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      onCreated(await api.createProject({ title: title.trim(), sourceLanguage, arabicStyle }));
-    } catch (err) {
-      setError(err);
-      setBusy(false);
-    }
-  }
-
+  const days = daysLeft(expiresAt);
+  const soon = days <= 7;
   return (
-    <form onSubmit={submit} className="bg-white border-[4px] border-manga-ink shadow-[6px_6px_0_#111111] p-6 md:p-8 mb-10">
-      <h2 className="font-display text-3xl text-manga-ink mb-5">{s.newTitle}</h2>
-      <div className="grid gap-6 md:grid-cols-2">
-        <Field label={s.nameLabel} className="md:col-span-2 max-w-xl">
-          {(props) => (
-            <input {...props} autoFocus value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120}
-              placeholder={s.namePlaceholder} className={inputClass} />
-          )}
-        </Field>
-        <ChoiceChips name="source" label={p.sourceLabel} value={sourceLanguage} onChange={setSource}
-          options={Object.entries(p.sources).map(([value, label]) => ({ value, label }))} />
-        <ChoiceChips name="style" label={p.styleLabel} value={arabicStyle} onChange={setStyle}
-          options={Object.entries(p.styles).map(([value, label]) => ({ value, label }))} />
-      </div>
-      {error && <Notice className="mt-5">{errorText(t, error)}</Notice>}
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Button type="submit" busy={busy} disabled={!title.trim()}>{s.createSubmit}</Button>
-        <Button variant="ghost" onClick={onCancel} disabled={busy}>{s.cancel}</Button>
-      </div>
-    </form>
+    <p className={`flex items-start gap-1.5 text-xs leading-snug ${soon ? 'font-bold text-manga-red' : 'text-gray-500'} ${className}`}>
+      <FontAwesomeIcon icon={faHourglassHalf} className="mt-[0.2em] text-[0.9em]" />
+      {soon ? s.expiresSoon(days) : s.expires(formatDate(lang, expiresAt, false))}
+    </p>
   );
 }
 
+export function formatDate(lang, value, withYear = true) {
+  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : 'en', { day: 'numeric', month: 'short', ...(withYear && { year: 'numeric' }) })
+    .format(new Date(value));
+}
+
 function ProjectCard({ project }) {
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
   const s = t.app.projects;
   const { total, done, failed, queued, processing } = project.pages;
   const working = queued + processing;
@@ -111,13 +87,13 @@ function ProjectCard({ project }) {
             </p>
           </div>
         )}
-        <p className="mt-2 text-xs text-gray-500">{s.updated} {formatDate(lang, project.updatedAt)}</p>
+        <ExpiryNote expiresAt={project.expiresAt} className="mt-2" />
       </div>
     </Link>
   );
 }
 
-function EmptyState({ onCreate }) {
+function EmptyState() {
   const { t } = useLanguage();
   const s = t.app.projects;
   return (
@@ -125,7 +101,9 @@ function EmptyState({ onCreate }) {
       <div className="bg-white border-[4px] border-manga-ink p-8 md:p-10 max-w-2xl">
         <h2 className="font-display text-3xl md:text-4xl text-manga-ink">{s.emptyTitle}</h2>
         <p className="mt-2 text-gray-700 leading-relaxed max-w-prose">{s.emptyBody}</p>
-        <Button size="lg" icon={faPlus} onClick={onCreate} className="mt-6">{s.create}</Button>
+        <Link to="/translate" className="mt-6 font-display text-2xl inline-flex items-center gap-3 px-6 py-2.5 border-[4px] border-manga-ink bg-manga-red text-white shadow-manga hover:bg-manga-ink transition-colors">
+          <FontAwesomeIcon icon={faPlus} className="text-[0.75em]" /> {s.create}
+        </Link>
       </div>
     </div>
   );
@@ -134,10 +112,8 @@ function EmptyState({ onCreate }) {
 export default function Projects() {
   const { t } = useLanguage();
   const s = t.app.projects;
-  const navigate = useNavigate();
   const [projects, setProjects] = useState(null);
   const [error, setError] = useState(null);
-  const [creating, setCreating] = useState(false);
 
   function load() {
     setError(null);
@@ -148,17 +124,12 @@ export default function Projects() {
   if (!projects && !error) return <FullScreenLoader />;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 md:py-14">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-14">
+      <AppTabs />
+      <div className="mb-8">
         <PageHeading>{s.title}</PageHeading>
-        {projects?.length > 0 && !creating && (
-          <Button size="lg" icon={faPlus} onClick={() => setCreating(true)}>{s.create}</Button>
-        )}
+        <p className="mt-2 text-sm text-gray-600 max-w-prose">{t.app.start.retention(RETENTION_DAYS)}</p>
       </div>
-
-      {creating && (
-        <NewProjectForm onCancel={() => setCreating(false)} onCreated={(project) => navigate(`/projects/${project.id}`)} />
-      )}
 
       {error && (
         <Notice>
@@ -167,7 +138,7 @@ export default function Projects() {
         </Notice>
       )}
 
-      {projects?.length === 0 && !creating && <EmptyState onCreate={() => setCreating(true)} />}
+      {projects?.length === 0 && <EmptyState />}
 
       {projects?.length > 0 && (
         <ul className="grid gap-6 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">

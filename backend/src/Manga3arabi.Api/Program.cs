@@ -28,6 +28,7 @@ builder.Services.AddOptions<FileStorageSettings>().Bind(config.GetSection(FileSt
 builder.Services.AddOptions<WorkerSettings>().Bind(config.GetSection(WorkerSettings.SectionName)).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddOptions<TranslationSettings>().Bind(config.GetSection(TranslationSettings.SectionName));
 builder.Services.AddOptions<CreditSettings>().Bind(config.GetSection(CreditSettings.SectionName)).ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddOptions<RetentionSettings>().Bind(config.GetSection(RetentionSettings.SectionName)).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddOptions<UploadSettings>().Bind(config.GetSection(UploadSettings.SectionName)).ValidateDataAnnotations().ValidateOnStart();
 
 UploadSettings uploadLimits = config.GetSection(UploadSettings.SectionName).Get<UploadSettings>() ?? new UploadSettings();
@@ -84,6 +85,7 @@ builder.Services.AddScoped<CreditService>();
 builder.Services.AddScoped<UploadService>();
 builder.Services.AddScoped<TranslationQueue>();
 builder.Services.AddScoped<PageTranslationJob>();
+builder.Services.AddScoped<ProjectCleanupJob>();
 builder.Services.AddScoped<IPageQueue, HangfirePageQueue>();
 builder.Services.AddSingleton<FileLinkSigner>();
 builder.Services.AddHttpClient<IWorkerClient, HttpWorkerClient>();
@@ -125,6 +127,9 @@ app.MapHealthChecks("/health");
 app.MapFallbackToFile("index.html");
 
 await DatabaseInitializer.InitializeAsync(app.Services);
+// Daily at 03:00 UTC: delete projects past their retention date.
+app.Services.GetRequiredService<IRecurringJobManager>()
+    .AddOrUpdate<ProjectCleanupJob>("project-cleanup", job => job.RunAsync(CancellationToken.None), Cron.Daily(3));
 await app.RunAsync();
 
 public partial class Program;

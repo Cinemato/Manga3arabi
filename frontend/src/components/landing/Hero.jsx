@@ -67,8 +67,10 @@ export default function Hero() {
 
         {/* Demo panel (reading end) */}
         <div id="demo" className="md:flex-1 flex flex-col items-center justify-center gap-4 px-6 md:px-10 py-10 bg-manga-panel scroll-mt-4">
-          <div className="flex flex-wrap items-center justify-center gap-2" role="radiogroup" aria-label={t.compare.from}>
-            <span className="font-bold text-sm text-gray-600 me-1">{t.compare.from}</span>
+          {/* Phones: the label on top, the four languages in one even row. */}
+          <div className="w-full max-w-[460px] sm:w-auto sm:max-w-none flex flex-col sm:flex-row items-center gap-2" role="radiogroup" aria-label={t.compare.from}>
+            <span className="font-bold text-sm text-gray-600 sm:me-1">{t.compare.from}</span>
+            <div className="w-full sm:w-auto grid grid-cols-4 gap-1.5 sm:flex sm:gap-2">
             {SOURCES.map((code) => (
               <button
                 key={code}
@@ -76,13 +78,14 @@ export default function Hero() {
                 role="radio"
                 aria-checked={source === code}
                 onClick={() => setSource(code)}
-                className={`px-3 py-1 text-sm font-bold border-[3px] border-manga-ink transition-colors ${
+                className={`px-1 sm:px-3 py-1 text-[13px] sm:text-sm font-bold whitespace-nowrap border-[3px] border-manga-ink transition-colors ${
                   source === code ? 'bg-manga-ink text-white' : 'bg-white text-manga-ink hover:bg-manga-yellow'
                 }`}
               >
                 {t.compare.sources[code]}
               </button>
             ))}
+            </div>
           </div>
 
           <div className="animate-panel-rise panel-border shadow-[6px_6px_0_#111111] aspect-[600/840] w-full max-w-[460px] md:w-auto md:max-w-none md:h-[min(calc(100vh-260px),660px)]">
